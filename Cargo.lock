@@ -1520,7 +1520,7 @@ checksum = "b39cdef0fa800fc44525c84ccb54a029961a8215f9619753635a9c0d2538d46d"
 [[package]]
 name = "samael"
 version = "0.0.19"
-source = "git+https://github.com/ap-1/samael.git?branch=fix%2Fcontact-person-deserialization#953e5aa45428d2099c37d1f8b26137773f13e8d2"
+source = "git+https://github.com/ap-1/samael.git?branch=fix%2Fcontact-person-deserialization#5d3995cdef0beea70b36326ad0c6e2972adc9795"
 dependencies = [
  "base64",
  "bindgen",

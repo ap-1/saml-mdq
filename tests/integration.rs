@@ -15,7 +15,7 @@ async fn fetch_from_incommon() {
         .expect("should fetch CMU metadata");
 
     assert_eq!(metadata.entity_id.as_deref(), Some(TEST_ENTITY_ID));
-    assert!(!metadata.contact_person.is_empty());
+    assert!(!metadata.contact_person.unwrap_or_default().is_empty());
 }
 
 #[tokio::test]

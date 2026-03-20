@@ -18,13 +18,11 @@ A secondary issue was that `contact_person` on `EntityDescriptor` was typed as `
 
 ## Bandaid patch 
 
-The fix lives on the [`fix/contact-person-deserialization`](https://github.com/ap-1/samael/tree/fix/contact-person-deserialization) branch of a [samael fork](https://github.com/ap-1/samael). It's a single commit ([`953e5aa`](https://github.com/ap-1/samael/commit/953e5aa4)) that changes three files:
+The fix lives on the [`fix/contact-person-deserialization`](https://github.com/ap-1/samael/tree/fix/contact-person-deserialization) branch of a [samael fork](https://github.com/ap-1/samael). It's a single commit ([`5d3995c`](https://github.com/ap-1/samael/commit/5d3995cd)) that changes two files:
 
 - `src/metadata/contact_person.rs` -- replaces the derive-based `Deserialize` impl on `ContactPerson` with a hand-written `impl<'de> serde::Deserialize<'de> for ContactPerson`. The custom visitor handles duplicate keys (e.g., `@contactType` appearing twice due to `remd:contactType` being stripped to `contactType`) by keeping the first value and skipping the duplicate instead of erroring. It also accumulates repeated `EmailAddress`/`TelephoneNumber` entries into their `Vec`s.
 
-- `src/metadata/entity_descriptor.rs` -- changes `contact_person` from `Option<Vec<ContactPerson>>` to `Vec<ContactPerson>` with `#[serde(default)]`, matching the pattern already used by `RoleDescriptor`, `IdpSsoDescriptor`, and other structs in samael. Adds tests for both multiple `<ContactPerson>` elements and the namespaced attribute case.
-
-- `src/service_provider/mod.rs` -- adjusts the `ServiceProvider` builder to use `.unwrap_or_default()` since the field is now a plain `Vec`.
+- `src/metadata/entity_descriptor.rs` -- adds `#[serde(default)]` to the `contact_person: Option<Vec<ContactPerson>>` field. Adds tests for both multiple `<ContactPerson>` elements and the namespaced attribute case.
 
 This fork is currently pinned in `Cargo.toml`:
 
