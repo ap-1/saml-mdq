@@ -3,7 +3,7 @@ use crate::error::{MdqError, Result};
 use crate::hash::encode_entity_id;
 use reqwest::Client;
 use samael::crypto::{CertificateDer, Crypto, CryptoProvider};
-use samael::metadata::EntityDescriptor;
+use samael::metadata::{EntitiesDescriptor, EntityDescriptor};
 use std::time::Duration;
 
 pub struct MdqClient {
@@ -15,19 +15,24 @@ pub struct MdqClient {
 
 pub struct MdqClientBuilder {
     base_url: String,
+    http: Option<Client>,
     cache: Option<MdqCache>,
     signing_cert: Option<Vec<u8>>,
-    timeout: Duration,
 }
 
 impl MdqClientBuilder {
     pub fn new(base_url: impl Into<String>) -> Self {
         Self {
             base_url: base_url.into(),
+            http: None,
             cache: None,
             signing_cert: None,
-            timeout: Duration::from_secs(10),
         }
+    }
+
+    pub fn http_client(mut self, http: Client) -> Self {
+        self.http = Some(http);
+        self
     }
 
     pub fn cache(mut self, cache: MdqCache) -> Self {
@@ -40,16 +45,15 @@ impl MdqClientBuilder {
         self
     }
 
-    pub fn timeout(mut self, timeout: Duration) -> Self {
-        self.timeout = timeout;
-        self
-    }
-
     pub fn build(self) -> Result<MdqClient> {
-        let http = Client::builder()
-            .timeout(self.timeout)
-            .build()
-            .map_err(MdqError::Http)?;
+        let http = match self.http {
+            Some(http) => http,
+            None => Client::builder()
+                .connect_timeout(Duration::from_secs(10))
+                .read_timeout(Duration::from_secs(10))
+                .build()
+                .map_err(MdqError::Http)?,
+        };
 
         Ok(MdqClient {
             base_url: self.base_url.trim_end_matches('/').to_string(),
@@ -85,6 +89,34 @@ impl MdqClient {
             return Err(MdqError::EntityNotFound(entity_id.to_string()));
         }
 
+        let xml = self.verified_body(response).await?;
+
+        let descriptor: EntityDescriptor = samael::metadata::de::from_str(&xml)
+            .map_err(|e| MdqError::InvalidXml(e.to_string()))?;
+
+        if let Some(cache) = &self.cache {
+            cache
+                .insert(entity_id.to_string(), descriptor.clone())
+                .await;
+        }
+
+        Ok(descriptor)
+    }
+
+    /// Fetch metadata for every entity the MDQ server publishes.
+    ///
+    /// Requests `{base_url}/entities`. The signature is checked if a signing
+    /// certificate was configured on the builder. The result is not cached.
+    pub async fn fetch_all(&self) -> Result<EntitiesDescriptor> {
+        let url = format!("{}/entities", self.base_url);
+        let response = self.http.get(&url).send().await?;
+
+        let xml = self.verified_body(response).await?;
+
+        samael::metadata::de::from_str(&xml).map_err(|e| MdqError::InvalidXml(e.to_string()))
+    }
+
+    async fn verified_body(&self, response: reqwest::Response) -> Result<String> {
         if !response.status().is_success() {
             return Err(MdqError::InvalidXml(format!(
                 "MDQ server returned status {}",
@@ -100,16 +132,7 @@ impl MdqClient {
                 .map_err(|e| MdqError::SignatureError(e.to_string()))?;
         }
 
-        let descriptor: EntityDescriptor = samael::metadata::de::from_str(&xml)
-            .map_err(|e| MdqError::InvalidXml(e.to_string()))?;
-
-        if let Some(cache) = &self.cache {
-            cache
-                .insert(entity_id.to_string(), descriptor.clone())
-                .await;
-        }
-
-        Ok(descriptor)
+        Ok(xml)
     }
 }
 

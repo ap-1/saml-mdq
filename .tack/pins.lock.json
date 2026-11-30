@@ -1,0 +1,24 @@
+{
+  "$declared": {
+    "nixpkgs": "github:NixOS/nixpkgs/nixos-unstable",
+    "treefmt-nix": "github:numtide/treefmt-nix"
+  },
+  "nixpkgs": {
+    "type": "github",
+    "owner": "NixOS",
+    "repo": "nixpkgs",
+    "rev": "e713fda5ec9fad59317d86214b1ee646a11896ea",
+    "narHash": "sha256-OKvZpNQnLc24N/vuklyiHDYmFT4ZQRb5b3Rovh1/Hkg=",
+    "lastModified": 1795911899,
+    "public": true
+  },
+  "treefmt-nix": {
+    "type": "github",
+    "owner": "numtide",
+    "repo": "treefmt-nix",
+    "rev": "36bb2486e0426bb2b4bee60f62378aa45f8a74e2",
+    "narHash": "sha256-gd/ELBtxxNGVD6f4pGBsQw3E/Yd6u0qfbZHT2E7NGvQ=",
+    "lastModified": 1795894162,
+    "public": true
+  }
+}

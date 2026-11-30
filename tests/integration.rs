@@ -1,4 +1,4 @@
-use saml_mdq::{MdqCache, MdqClient, MdqError, hash_entity_id};
+use saml_mdq::{EntityDescriptorType, MdqCache, MdqClient, MdqError, hash_entity_id};
 use std::time::Duration;
 
 const TEST_ENTITY_ID: &str = "https://login.cmu.edu/idp/shibboleth";
@@ -87,5 +87,25 @@ async fn fetch_with_wrong_signing_cert_fails() {
     assert!(
         matches!(&result, Err(MdqError::SignatureError(_))),
         "expected SignatureError, got: {result:?}"
+    );
+}
+
+#[tokio::test]
+#[ignore = "downloads the full InCommon aggregate, about 120 MB"]
+async fn fetch_all_with_valid_signing_cert() {
+    let client = MdqClient::builder("https://mdq.incommon.org")
+        .signing_cert(INCOMMON_MDQ_CERT_DER.to_vec())
+        .build()
+        .unwrap();
+
+    let aggregate = client
+        .fetch_all()
+        .await
+        .expect("should fetch and verify the signed aggregate");
+
+    let root = EntityDescriptorType::EntitiesDescriptor(aggregate);
+    assert!(
+        root.iter()
+            .any(|entity| entity.entity_id.as_deref() == Some(TEST_ENTITY_ID))
     );
 }
