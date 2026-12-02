@@ -1609,9 +1609,9 @@ checksum = "cf54715a573b99ac80df0bc206da022bcd442c974952c7b9720069370852e21f"
 
 [[package]]
 name = "samael-mdext"
-version = "0.1.0"
+version = "0.2.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "be8a2e6726a003952f33c07993e3aab02ce571158467d106af10b542ae447ed4"
+checksum = "4bf929a9ee2a41d5789f633cecac16cea7482bcd44aaad872df6a6a687583c58"
 dependencies = [
  "base64 0.22.1",
  "bindgen",
@@ -1645,7 +1645,7 @@ dependencies = [
 
 [[package]]
 name = "saml-mdq"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "hex",
  "moka",
